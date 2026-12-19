@@ -31,7 +31,11 @@ jobs:
       uses: actions/setup-python@v4
       with:
         python-version: ${{ matrix.python-version }}
-        cache: 'pip' # caching pip dependencies
+    - uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        # Keep the downloaded wheels too, so a cache hit installs without PyPI
+        prune-cache: false
     - uses: awalsh128/cache-apt-pkgs-action@latest
       with:
         packages: gfortran wget bzip2 libx11-6 csh
@@ -48,9 +52,8 @@ jobs:
         sudo dpkg -i libgfortran3_6.4.0-17ubuntu1_amd64.deb
     - name: Install dependencies
       run: |
-        python3 -m pip install --upgrade pip
-        python3 -m pip install pytest pytest-cov numpy git+https://github.com/radio-astro-tools/spectral-cube.git
-        python3 -m pip install -U .
+        uv pip install --system pytest pytest-cov numpy git+https://github.com/radio-astro-tools/spectral-cube.git
+        uv pip install --system .
     - name: Install miriad
       run: |
         cd /opt
